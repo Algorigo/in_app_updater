@@ -1,25 +1,29 @@
-// This is a basic Flutter integration test.
-//
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
-// For more information about Flutter integration tests, please see
-// https://docs.flutter.dev/cookbook/testing/integration/introduction
-
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
-
 import 'package:in_app_updater/in_app_updater.dart';
+import 'package:integration_test/integration_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final InAppUpdater plugin = InAppUpdater();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
+  testWidgets('reads the installed version from the host', (tester) async {
+    final version = await const InAppUpdater().installedVersion();
     expect(version?.isNotEmpty, true);
+  });
+
+  testWidgets('a store check ends in info or a typed error', (tester) async {
+    try {
+      final info = await const InAppUpdater().checkForUpdate();
+      expect(info.installedVersion?.isNotEmpty, true);
+    } on InAppUpdateException catch (error) {
+      // Debug builds are not installed from a store.
+      expect(
+        error,
+        anyOf(
+          isA<StoreUnavailableException>(),
+          isA<AppNotFoundInStoreException>(),
+          isA<UpdateCheckFailedException>(),
+        ),
+      );
+    }
   });
 }
