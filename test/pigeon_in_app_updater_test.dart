@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:in_app_updater/in_app_updater.dart';
-import 'package:in_app_updater/src/messages.g.dart';
-import 'package:in_app_updater/src/pigeon_in_app_updater.dart';
+import 'package:app_update_kit/app_update_kit.dart';
+import 'package:app_update_kit/src/messages.g.dart';
+import 'package:app_update_kit/src/pigeon_in_app_updater.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

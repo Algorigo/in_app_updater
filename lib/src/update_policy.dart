@@ -25,6 +25,8 @@ enum UpdateRequirement {
 /// 3. Otherwise any offered update is optional.
 @immutable
 class UpdatePolicy {
+  /// Creates a policy. Without arguments, only a Play update priority of 4
+  /// or more makes an update required.
   const UpdatePolicy({this.minimumVersion, this.requiredPriority = 4});
 
   /// The lowest allowed version name, usually from your server or Remote
@@ -36,6 +38,8 @@ class UpdatePolicy {
   /// through the Google Play Developer API; releases without it report 0.
   final int? requiredPriority;
 
+  /// Applies the rules to the [installedVersion] and the store result
+  /// [info], which is null when the store check failed.
   UpdateRequirement evaluate({
     required String? installedVersion,
     AppUpdateInfo? info,

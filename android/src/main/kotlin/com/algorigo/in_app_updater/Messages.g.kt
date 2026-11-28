@@ -502,7 +502,7 @@ interface InAppUpdaterHostApi {
     fun setUp(binaryMessenger: BinaryMessenger, api: InAppUpdaterHostApi?, messageChannelSuffix: String = "") {
       val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.getInstalledVersion$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.getInstalledVersion$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
@@ -517,7 +517,7 @@ interface InAppUpdaterHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.checkForUpdate$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.checkForUpdate$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
@@ -536,7 +536,7 @@ interface InAppUpdaterHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.startUpdate$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.startUpdate$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
@@ -556,7 +556,7 @@ interface InAppUpdaterHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.completeFlexibleUpdate$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.completeFlexibleUpdate$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
             CoroutineScope(Dispatchers.Main).launch {
@@ -574,7 +574,7 @@ interface InAppUpdaterHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.openStore$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.openStore$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
@@ -640,7 +640,7 @@ class InstallStatesEventChannel(messenger: BinaryMessenger, instanceName: String
   private val channel: EventChannel
 
   init {
-    var channelName = "dev.flutter.pigeon.in_app_updater.InAppUpdaterEventApi.installStates"
+    var channelName = "dev.flutter.pigeon.app_update_kit.InAppUpdaterEventApi.installStates"
     if (instanceName.isNotEmpty()) {
       channelName += ".$instanceName"
     }

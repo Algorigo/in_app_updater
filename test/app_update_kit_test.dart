@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:in_app_updater/in_app_updater.dart';
-import 'package:in_app_updater/testing.dart';
+import 'package:app_update_kit/app_update_kit.dart';
+import 'package:app_update_kit/testing.dart';
 
 void main() {
   late FakeInAppUpdaterPlatform fake;

@@ -1,13 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../in_app_updater_platform_interface.dart';
+import '../app_update_kit_platform_interface.dart';
 import 'errors.dart';
 import 'messages.g.dart' as msg;
 import 'models.dart';
 
 /// The default [InAppUpdaterPlatform], backed by Pigeon host APIs.
 class PigeonInAppUpdater extends InAppUpdaterPlatform {
+  /// Creates the implementation; the parameters are for tests.
   PigeonInAppUpdater({
     @visibleForTesting msg.InAppUpdaterHostApi? api,
     @visibleForTesting

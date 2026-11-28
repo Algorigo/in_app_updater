@@ -9,6 +9,7 @@ import 'update_policy.dart';
 /// The result of one [AppUpdateMonitor] check.
 @immutable
 class AppUpdateDecision {
+  /// Creates a decision, mostly for tests.
   const AppUpdateDecision({
     required this.requirement,
     required this.installedVersion,
@@ -16,7 +17,10 @@ class AppUpdateDecision {
     this.error,
   });
 
+  /// How strongly the app should ask for the update.
   final UpdateRequirement requirement;
+
+  /// The installed version name, or null when the platform cannot tell.
   final String? installedVersion;
 
   /// Null when the store check failed; see [error].
@@ -46,6 +50,7 @@ class AppUpdateDecision {
 /// - [UpdateRequirement.optional]: offer the update.
 /// - [AppUpdateDecision.readyToInstall]: offer a restart.
 class AppUpdateMonitor with WidgetsBindingObserver {
+  /// Creates a monitor. Call [start] to begin checking.
   AppUpdateMonitor({
     InAppUpdater updater = const InAppUpdater(),
     this.policy = const UpdatePolicy(),
@@ -83,6 +88,7 @@ class AppUpdateMonitor with WidgetsBindingObserver {
   /// Every check result, including repeated ones.
   Stream<AppUpdateDecision> get decisions => _decisions.stream;
 
+  /// The latest decision, or null before the first check finishes.
   AppUpdateDecision? get lastDecision => _lastDecision;
 
   /// Starts watching the app lifecycle and runs the first check.
@@ -122,6 +128,7 @@ class AppUpdateMonitor with WidgetsBindingObserver {
     }
   }
 
+  /// Stops watching the app lifecycle and closes [decisions].
   void dispose() {
     if (_started) WidgetsBinding.instance.removeObserver(this);
     _started = false;

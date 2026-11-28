@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:in_app_updater/in_app_updater.dart';
+import 'package:app_update_kit/app_update_kit.dart';
 
 void main() {
   group('compareVersions', () {
