@@ -46,12 +46,14 @@ server-driven minimum version and your own design system.
 
 ```yaml
 dependencies:
-  app_update_kit: ^3.0.0
+  app_update_kit:
+    git:
+      url: https://github.com/Algorigo/in_app_updater.git
+      ref: v4.0.0
 ```
 
 Requirements: Android minSdk 24 and iOS 15. The Android build uses your
-app's Android Gradle Plugin and Kotlin. iOS builds with Swift Package Manager
-or CocoaPods.
+app's Android Gradle Plugin and Kotlin. iOS builds with Swift Package Manager.
 
 ## Quick start
 
@@ -231,7 +233,7 @@ InAppUpdaterPlatform.instance = fake;
 
 The package was renamed because `in_app_updater` is taken on pub.dev.
 
-1. Replace the Git dependency with `app_update_kit: ^3.0.0`.
+1. Use the `app_update_kit` dependency and the `v4.0.0` Git tag shown above.
 2. Replace `package:in_app_updater/in_app_updater.dart` with
    `package:app_update_kit/app_update_kit.dart`, and
    `package:in_app_updater/testing.dart` with

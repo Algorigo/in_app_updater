@@ -15,10 +15,13 @@
 
 ```yaml
 dependencies:
-  app_update_kit: ^3.0.0
+  app_update_kit:
+    git:
+      url: https://github.com/Algorigo/in_app_updater.git
+      ref: v4.0.0
 ```
 
-요구 사항은 Android minSdk 24, iOS 15입니다. Android 빌드는 앱의 AGP와 Kotlin을 그대로 사용합니다. iOS는 Swift Package Manager와 CocoaPods 모두 지원합니다.
+요구 사항은 Android minSdk 24, iOS 15입니다. Android 빌드는 앱의 AGP와 Kotlin을 그대로 사용합니다. iOS 빌드에는 Swift Package Manager를 사용합니다.
 
 ## 빠른 시작
 
@@ -154,7 +157,7 @@ InAppUpdaterPlatform.instance = fake;
 
 pub.dev에서 `in_app_updater` 이름을 이미 다른 패키지가 쓰고 있어 이름을 바꿨습니다.
 
-1. Git 의존성을 `app_update_kit: ^3.0.0`으로 바꿉니다.
+1. 위 설치 예시처럼 패키지 이름을 `app_update_kit`으로 바꾸고 Git 태그 `v4.0.0`을 지정합니다.
 2. `package:in_app_updater/in_app_updater.dart`를 `package:app_update_kit/app_update_kit.dart`로, `package:in_app_updater/testing.dart`를 `package:app_update_kit/testing.dart`로 바꿉니다.
 
 클래스 이름은 그대로입니다. `AppUpdateMonitor.decisions`를 직접 구독해 안내 흐름을 만든 앱은 안내 시점, 미루기, `installStates` 처리를 `AppUpdateController`와 `AppUpdatePromptHost`로, 서버가 정하는 필수 업데이트를 `update(immediate: true)`로 옮길 수 있습니다.
