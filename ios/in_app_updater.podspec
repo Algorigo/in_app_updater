@@ -4,18 +4,20 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'in_app_updater'
-  s.version          = '0.0.1'
-  s.summary          = 'A new Flutter plugin project.'
+  s.version          = '2.0.0'
+  s.summary          = 'Checks the store for a newer app version and starts the update.'
   s.description      = <<-DESC
-A new Flutter plugin project.
+Checks the App Store for a newer version and opens the store page so the user can update.
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/Algorigo/in_app_updater'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'Algorigo' => 'https://github.com/Algorigo' }
   s.source           = { :path => '.' }
-  s.source_files = 'Classes/**/*'
+  s.source_files = 'in_app_updater/Sources/in_app_updater/**/*.swift'
+  s.resource_bundles = { 'in_app_updater_privacy' => ['in_app_updater/Sources/in_app_updater/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
-  s.platform = :ios, '11.0'
+  s.frameworks = 'StoreKit'
+  s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }

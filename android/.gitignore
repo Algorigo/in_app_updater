@@ -7,3 +7,6 @@
 /build
 /captures
 .cxx
+
+# Kotlin compiler caches
+.kotlin/
