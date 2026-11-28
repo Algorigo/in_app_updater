@@ -21,7 +21,9 @@ dependencies:
       ref: v2.0.0 # 태그를 만들기 전에는 브랜치 이름을 씁니다
 ```
 
-요구 사항은 Android minSdk 24, iOS 15입니다. 검증한 환경은 Flutter 3.50.1, AGP 9.3, Kotlin 2.4, Java 17입니다. iOS는 Swift Package Manager와 CocoaPods 모두로 빌드되는 것을 확인했습니다.
+커밋 해시를 `ref`로 쓸 때는 `ref: '3126087'`처럼 따옴표로 감쌉니다. 숫자만 있으면 YAML이 숫자로 읽어 `pub get`이 실패합니다.
+
+요구 사항은 Android minSdk 24, iOS 15입니다. 검증한 환경은 Flutter 3.50.1, Java 17이고, 앱 쪽 AGP 9.1.1~9.3.3과 Kotlin 2.3.20~2.4.20에서 빌드를 확인했습니다. 플러그인은 앱의 AGP와 Kotlin을 그대로 사용합니다. iOS는 Swift Package Manager와 CocoaPods 모두로 빌드되는 것을 확인했습니다.
 
 ## 사용법
 

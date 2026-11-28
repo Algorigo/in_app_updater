@@ -19,6 +19,8 @@ Breaking: the Dart API is redesigned.
   blocking request on the main thread.
 * Migrated to Pigeon, Gradle Kotlin DSL (AGP 9, Kotlin 2.4, Java 17,
   minSdk 24) and Swift Package Manager (iOS 15).
+* The Android build uses the app's Android Gradle Plugin and Kotlin instead of
+  declaring its own, so apps on other AGP 9.x versions build.
 
 ## 1.0.0
 
