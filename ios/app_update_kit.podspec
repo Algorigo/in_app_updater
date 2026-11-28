@@ -1,10 +1,10 @@
 #
 # To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
-# Run `pod lib lint in_app_updater.podspec` to validate before publishing.
+# Run `pod lib lint app_update_kit.podspec` to validate before publishing.
 #
 Pod::Spec.new do |s|
-  s.name             = 'in_app_updater'
-  s.version          = '2.0.0'
+  s.name             = 'app_update_kit'
+  s.version          = '3.0.0'
   s.summary          = 'Checks the store for a newer app version and starts the update.'
   s.description      = <<-DESC
 Checks the App Store for a newer version and opens the store page so the user can update.
@@ -13,8 +13,8 @@ Checks the App Store for a newer version and opens the store page so the user ca
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Algorigo' => 'https://github.com/Algorigo' }
   s.source           = { :path => '.' }
-  s.source_files = 'in_app_updater/Sources/in_app_updater/**/*.swift'
-  s.resource_bundles = { 'in_app_updater_privacy' => ['in_app_updater/Sources/in_app_updater/PrivacyInfo.xcprivacy'] }
+  s.source_files = 'app_update_kit/Sources/app_update_kit/**/*.swift'
+  s.resource_bundles = { 'app_update_kit_privacy' => ['app_update_kit/Sources/app_update_kit/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
   s.frameworks = 'StoreKit'
   s.platform = :ios, '15.0'

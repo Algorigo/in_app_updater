@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import in_app_updater
+@testable import app_update_kit
 
 final class RunnerTests: XCTestCase {
 

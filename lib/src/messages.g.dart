@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,8 +46,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -96,13 +97,7 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
-enum UpdateAvailabilityMessage {
-  unknown,
-  notAvailable,
-  available,
-  inProgress;
-}
+enum UpdateAvailabilityMessage { unknown, notAvailable, available, inProgress }
 
 enum InstallStatusMessage {
   unknown,
@@ -112,13 +107,10 @@ enum InstallStatusMessage {
   installing,
   installed,
   failed,
-  canceled;
+  canceled,
 }
 
-enum UpdateFlowMessage {
-  immediate,
-  flexible;
-}
+enum UpdateFlowMessage { immediate, flexible }
 
 class UpdateInfoMessage {
   UpdateInfoMessage({
@@ -207,7 +199,8 @@ class UpdateInfoMessage {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static UpdateInfoMessage decode(Object result) {
     result as List<Object?>;
@@ -240,7 +233,25 @@ class UpdateInfoMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(availability, other.availability) && _deepEquals(installStatus, other.installStatus) && _deepEquals(installedVersion, other.installedVersion) && _deepEquals(availableVersionCode, other.availableVersionCode) && _deepEquals(immediateAllowed, other.immediateAllowed) && _deepEquals(flexibleAllowed, other.flexibleAllowed) && _deepEquals(updatePriority, other.updatePriority) && _deepEquals(clientVersionStalenessDays, other.clientVersionStalenessDays) && _deepEquals(lastStartedFlow, other.lastStartedFlow) && _deepEquals(bytesDownloaded, other.bytesDownloaded) && _deepEquals(totalBytesToDownload, other.totalBytesToDownload) && _deepEquals(storeVersion, other.storeVersion) && _deepEquals(appStoreId, other.appStoreId) && _deepEquals(storeUrl, other.storeUrl) && _deepEquals(releaseNotes, other.releaseNotes) && _deepEquals(minimumOsVersion, other.minimumOsVersion);
+    return _deepEquals(availability, other.availability) &&
+        _deepEquals(installStatus, other.installStatus) &&
+        _deepEquals(installedVersion, other.installedVersion) &&
+        _deepEquals(availableVersionCode, other.availableVersionCode) &&
+        _deepEquals(immediateAllowed, other.immediateAllowed) &&
+        _deepEquals(flexibleAllowed, other.flexibleAllowed) &&
+        _deepEquals(updatePriority, other.updatePriority) &&
+        _deepEquals(
+          clientVersionStalenessDays,
+          other.clientVersionStalenessDays,
+        ) &&
+        _deepEquals(lastStartedFlow, other.lastStartedFlow) &&
+        _deepEquals(bytesDownloaded, other.bytesDownloaded) &&
+        _deepEquals(totalBytesToDownload, other.totalBytesToDownload) &&
+        _deepEquals(storeVersion, other.storeVersion) &&
+        _deepEquals(appStoreId, other.appStoreId) &&
+        _deepEquals(storeUrl, other.storeUrl) &&
+        _deepEquals(releaseNotes, other.releaseNotes) &&
+        _deepEquals(minimumOsVersion, other.minimumOsVersion);
   }
 
   @override
@@ -270,16 +281,12 @@ class InstallStateMessage {
   int errorCode;
 
   List<Object?> _toList() {
-    return <Object?>[
-      status,
-      bytesDownloaded,
-      totalBytesToDownload,
-      errorCode,
-    ];
+    return <Object?>[status, bytesDownloaded, totalBytesToDownload, errorCode];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static InstallStateMessage decode(Object result) {
     result as List<Object?>;
@@ -300,7 +307,10 @@ class InstallStateMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(status, other.status) && _deepEquals(bytesDownloaded, other.bytesDownloaded) && _deepEquals(totalBytesToDownload, other.totalBytesToDownload) && _deepEquals(errorCode, other.errorCode);
+    return _deepEquals(status, other.status) &&
+        _deepEquals(bytesDownloaded, other.bytesDownloaded) &&
+        _deepEquals(totalBytesToDownload, other.totalBytesToDownload) &&
+        _deepEquals(errorCode, other.errorCode);
   }
 
   @override
@@ -313,7 +323,6 @@ class InstallStateMessage {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -321,19 +330,19 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is UpdateAvailabilityMessage) {
+    } else if (value is UpdateAvailabilityMessage) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is InstallStatusMessage) {
+    } else if (value is InstallStatusMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is UpdateFlowMessage) {
+    } else if (value is UpdateFlowMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is UpdateInfoMessage) {
+    } else if (value is UpdateInfoMessage) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    }    else if (value is InstallStateMessage) {
+    } else if (value is InstallStateMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
     } else {
@@ -363,28 +372,31 @@ class _PigeonCodec extends StandardMessageCodec {
   }
 }
 
-const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(_PigeonCodec());
+const StandardMethodCodec pigeonMethodCodec = StandardMethodCodec(
+  _PigeonCodec(),
+);
 
 class InAppUpdaterHostApi {
   /// Constructor for [InAppUpdaterHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   InAppUpdaterHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   /// The installed version name. Needs no store access.
   Future<String?> getInstalledVersion() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.getInstalledVersion$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.getInstalledVersion$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -393,11 +405,10 @@ class InAppUpdaterHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
     return pigeonVar_replyValue as String?;
   }
 
@@ -406,45 +417,50 @@ class InAppUpdaterHostApi {
   /// [country] is the iOS storefront country (ISO 3166-1 alpha-2). It is
   /// ignored on Android.
   Future<UpdateInfoMessage> checkForUpdate(String? country) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.checkForUpdate$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.checkForUpdate$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[country]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[country],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as UpdateInfoMessage;
   }
 
   /// Android only. Starts a Google Play in-app update flow and completes when
   /// the user accepts it (flexible) or when the update finishes (immediate).
   Future<void> startUpdate(UpdateFlowMessage flow) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.startUpdate$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.startUpdate$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[flow]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[flow],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Android only. Installs a downloaded flexible update and restarts the app.
   Future<void> completeFlexibleUpdate() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.completeFlexibleUpdate$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.completeFlexibleUpdate$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -453,32 +469,37 @@ class InAppUpdaterHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Opens this app's store page.
   ///
   /// [appStoreId] and [country] are used on iOS only. [inAppSheet] shows the
   /// iOS store sheet inside the app instead of opening the App Store app.
-  Future<void> openStore(String? appStoreId, String? country, bool inAppSheet) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.openStore$pigeonVar_messageChannelSuffix';
+  Future<void> openStore(
+    String? appStoreId,
+    String? country,
+    bool inAppSheet,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.openStore$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[appStoreId, country, inAppSheet]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[appStoreId, country, inAppSheet],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 
@@ -490,14 +511,15 @@ class InAppUpdaterHostApi {
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<InstallStateMessage> installStates( {String instanceName = ''}) {
+Stream<InstallStateMessage> installStates({String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel installStatesChannel =
-      EventChannel('dev.flutter.pigeon.in_app_updater.InAppUpdaterEventApi.installStates$instanceName', pigeonMethodCodec);
+  final EventChannel installStatesChannel = EventChannel(
+    'dev.flutter.pigeon.app_update_kit.InAppUpdaterEventApi.installStates$instanceName',
+    pigeonMethodCodec,
+  );
   return installStatesChannel.receiveBroadcastStream().map((dynamic event) {
     return event as InstallStateMessage;
   });
 }
-    

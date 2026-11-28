@@ -1,4 +1,4 @@
-/// Test helpers for apps that use in_app_updater.
+/// Test helpers for apps that use app_update_kit.
 ///
 /// ```dart
 /// final fake = FakeInAppUpdaterPlatform()
@@ -10,13 +10,14 @@ library;
 import 'dart:async';
 import 'dart:collection';
 
-import 'in_app_updater.dart';
-import 'in_app_updater_platform_interface.dart';
+import 'app_update_kit.dart';
+import 'app_update_kit_platform_interface.dart';
 
-export 'in_app_updater_platform_interface.dart' show InAppUpdaterPlatform;
+export 'app_update_kit_platform_interface.dart' show InAppUpdaterPlatform;
 
 /// An in-memory [InAppUpdaterPlatform] for widget and unit tests.
 class FakeInAppUpdaterPlatform extends InAppUpdaterPlatform {
+  /// Creates a fake that reports [info] for version [installedVersion].
   FakeInAppUpdaterPlatform({
     this.supportsInAppUpdates = true,
     this.installedVersion = '1.0.0',
@@ -28,6 +29,7 @@ class FakeInAppUpdaterPlatform extends InAppUpdaterPlatform {
   @override
   bool supportsInAppUpdates;
 
+  /// Returned by [getInstalledVersion].
   String? installedVersion;
 
   /// Returned by [checkForUpdate] unless [checkError] is set.
@@ -39,6 +41,9 @@ class FakeInAppUpdaterPlatform extends InAppUpdaterPlatform {
   /// Thrown by [startUpdate] when set, for example
   /// `UpdateCanceledException()`.
   Object? startError;
+
+  /// Thrown by [completeFlexibleUpdate] when set.
+  Object? completeError;
 
   /// Thrown by [openStore] when set.
   Object? openStoreError;
@@ -82,6 +87,8 @@ class FakeInAppUpdaterPlatform extends InAppUpdaterPlatform {
     if (!supportsInAppUpdates) {
       throw const UnsupportedUpdateOperationException();
     }
+    final error = completeError;
+    if (error != null) throw error;
   }
 
   @override

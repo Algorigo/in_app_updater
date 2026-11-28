@@ -1,1 +1,1 @@
-rootProject.name = "in_app_updater"
+rootProject.name = "app_update_kit"

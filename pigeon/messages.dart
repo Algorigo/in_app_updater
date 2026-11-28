@@ -2,16 +2,16 @@ import 'package:pigeon/pigeon.dart';
 
 // Interface between Dart and the host platforms.
 // After editing this file, regenerate the outputs with:
-//   dart run pigeon --input pigeon/messages.dart
+//   dart run pigeon --input pigeon/messages.dart && dart format lib/src/messages.g.dart
 
 @ConfigurePigeon(
   PigeonOptions(
-    dartPackageName: 'in_app_updater',
+    dartPackageName: 'app_update_kit',
     dartOut: 'lib/src/messages.g.dart',
     kotlinOut:
         'android/src/main/kotlin/com/algorigo/in_app_updater/Messages.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.algorigo.in_app_updater'),
-    swiftOut: 'ios/in_app_updater/Sources/in_app_updater/Messages.g.swift',
+    swiftOut: 'ios/app_update_kit/Sources/app_update_kit/Messages.g.swift',
   ),
 )
 enum UpdateAvailabilityMessage { unknown, notAvailable, available, inProgress }
