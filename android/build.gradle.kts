@@ -1,18 +1,9 @@
 group = "com.algorigo.in_app_updater"
 version = "2.0.0"
 
-buildscript {
-    val kotlinVersion = "2.4.20"
-    repositories {
-        google()
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath("com.android.tools.build:gradle:9.3.1")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion")
-    }
-}
+// No buildscript classpath: the plugin uses the app's Android Gradle Plugin and Kotlin.
+// Declaring its own AGP loads a second copy, and apps on another AGP 9.x version fail with
+// a ClassCastException while configuring this project.
 
 allprojects {
     repositories {
