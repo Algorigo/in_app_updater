@@ -1,5 +1,5 @@
 group = "com.algorigo.in_app_updater"
-version = "3.0.0"
+version = "4.0.0"
 
 // No buildscript classpath: the plugin uses the app's Android Gradle Plugin and Kotlin.
 // Declaring its own AGP loads a second copy, and apps on another AGP 9.x version fail with
