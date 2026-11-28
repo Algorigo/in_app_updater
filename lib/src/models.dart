@@ -18,13 +18,29 @@ enum UpdateAvailability {
 
 /// Android only: the state of a Google Play update download and install.
 enum InstallStatus {
+  /// No update is running, or Google Play did not say.
   unknown,
+
+  /// The download waits to start.
   pending,
+
+  /// The update is downloading.
   downloading,
+
+  /// A flexible update finished downloading and waits for
+  /// `completeFlexibleUpdate`.
   downloaded,
+
+  /// The update is being installed.
   installing,
+
+  /// The update was installed.
   installed,
+
+  /// The download or install failed; see [InstallState.errorCode].
   failed,
+
+  /// The user or the system canceled the update.
   canceled,
 }
 
@@ -55,6 +71,7 @@ enum UpdateMethod {
 /// Fields marked Android only are null, false or zero on iOS, and the reverse.
 @immutable
 class AppUpdateInfo {
+  /// Creates store information, mostly for tests.
   const AppUpdateInfo({
     required this.availability,
     this.installStatus = InstallStatus.unknown,
@@ -74,9 +91,10 @@ class AppUpdateInfo {
     this.minimumOsVersion,
   });
 
+  /// Whether the store offers a newer version.
   final UpdateAvailability availability;
 
-  /// Android only.
+  /// Android only: the state of the update download and install.
   final InstallStatus installStatus;
 
   /// The installed version name (Android `versionName`, iOS
@@ -86,10 +104,10 @@ class AppUpdateInfo {
   /// Android only: the version code Google Play offers.
   final int? availableVersionCode;
 
-  /// Android only.
+  /// Android only: whether Google Play allows the immediate flow now.
   final bool immediateAllowed;
 
-  /// Android only.
+  /// Android only: whether Google Play allows the flexible flow now.
   final bool flexibleAllowed;
 
   /// Android only: 0-5, set per release through the Google Play Developer API
@@ -103,10 +121,10 @@ class AppUpdateInfo {
   /// remembered across app restarts.
   final UpdateFlow? lastStartedFlow;
 
-  /// Android only.
+  /// Android only: bytes of the update downloaded so far.
   final int bytesDownloaded;
 
-  /// Android only.
+  /// Android only: the update size in bytes, or 0 when unknown.
   final int totalBytesToDownload;
 
   /// iOS only: the version the App Store offers.
@@ -118,7 +136,7 @@ class AppUpdateInfo {
   /// iOS only: the App Store page URL.
   final String? storeUrl;
 
-  /// iOS only.
+  /// iOS only: the release notes of the store version.
   final String? releaseNotes;
 
   /// iOS only: the lowest iOS version the store version supports.
@@ -146,6 +164,7 @@ class AppUpdateInfo {
 /// Android only: progress of a Google Play update.
 @immutable
 class InstallState {
+  /// Creates an install state, mostly for tests.
   const InstallState({
     required this.status,
     this.bytesDownloaded = 0,
@@ -153,8 +172,13 @@ class InstallState {
     this.errorCode = 0,
   });
 
+  /// The download or install step.
   final InstallStatus status;
+
+  /// Bytes downloaded so far.
   final int bytesDownloaded;
+
+  /// The download size in bytes, or 0 when unknown.
   final int totalBytesToDownload;
 
   /// Google Play `InstallErrorCode`; 0 when there is no error.

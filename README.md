@@ -1,134 +1,243 @@
-# in_app_updater
+# app_update_kit
 
-스토어에 새 버전이 있는지 확인하고 업데이트를 시작하는 Flutter 플러그인입니다.
+Tell users about a newer app version and get them onto it, with the
+platform's own update mechanism:
 
-| 기능 | Android | iOS |
-| --- | --- | --- |
-| 새 버전 확인 | Google Play In-App Update API | iTunes Lookup API로 App Store 버전 비교 |
-| 앱 안에서 업데이트 | immediate / flexible flow | 없음 (Apple이 제공하지 않음) |
-| 스토어 페이지 열기 | Play 스토어 | App Store 앱 또는 앱 안의 스토어 시트 |
-| 다운로드 진행률 | `installStates` | 없음 |
+- **Android**: the [Google Play In-App Update API](https://developer.android.com/guide/playcore/in-app-updates)
+  (immediate and flexible flows, download progress, resuming an interrupted
+  update).
+- **iOS**: Apple has no in-app update API, so the plugin compares the App
+  Store version through the iTunes Lookup API and opens the App Store page.
+- **Forced updates**: a minimum version from your server or Remote Config
+  decides, independent of store caches.
+- **Your UI**: the package ships no dialogs. `AppUpdatePromptHost` decides
+  *when* to show your dialog (one at a time, postpone per version, blocking
+  required updates, wait for a splash screen); you decide what it looks like.
 
-UI는 제공하지 않습니다. 플러그인은 판정과 실행만 맡고, 다이얼로그는 앱이 직접 만듭니다. 예시는 [example/lib/main.dart](example/lib/main.dart)에 있습니다.
+[한국어 문서](doc/README.ko.md)
 
-## 설치
+| | Android | iOS | Web, macOS, Windows, Linux |
+| --- | --- | --- | --- |
+| Find a newer version | Play In-App Update API | iTunes Lookup (App Store) | No-op, no exception from missing plugins |
+| Update inside the app | Immediate / flexible flow | Not offered by Apple | – |
+| Open the store page | Play Store | App Store app or in-app sheet | – |
+| Download progress | `installStates` | – | – |
+
+## How it compares
+
+Based on the packages' pub.dev pages and documentation in November 2026.
+
+| | app_update_kit | [in_app_update](https://pub.dev/packages/in_app_update) | [upgrader](https://pub.dev/packages/upgrader) | [new_version_plus](https://pub.dev/packages/new_version_plus) |
+| --- | --- | --- | --- | --- |
+| Android source | Play In-App Update API | Play In-App Update API | Play Store web page | Play Store web page |
+| iOS | App Store lookup | – | App Store lookup | App Store lookup |
+| iOS country | Device storefront, or the one you pass | – | US unless set | US unless set |
+| Forced update | Minimum version, or Play update priority | Your code | Minimum version in store description or appcast | Your code |
+| Checks on resume | Yes, with a minimum interval | Your code | Every resume by default | Your code |
+| Resumes an interrupted immediate update | Yes | Your code | – | – |
+| UI | Your widgets, shown by a headless host | – | Built-in dialog and card | Built-in alert |
+| Test fake | `package:app_update_kit/testing.dart` | – | – | – |
+
+Pick upgrader if you want a ready-made dialog on every platform. Pick
+app_update_kit if you want Google Play's real in-app update flows, a
+server-driven minimum version and your own design system.
+
+## Install
 
 ```yaml
 dependencies:
-  in_app_updater:
-    git:
-      url: https://github.com/Algorigo/in_app_updater.git
-      ref: v2.0.0 # 태그를 만들기 전에는 브랜치 이름을 씁니다
+  app_update_kit: ^3.0.0
 ```
 
-커밋 해시를 `ref`로 쓸 때는 `ref: '3126087'`처럼 따옴표로 감쌉니다. 숫자만 있으면 YAML이 숫자로 읽어 `pub get`이 실패합니다.
+Requirements: Android minSdk 24 and iOS 15. The Android build uses your
+app's Android Gradle Plugin and Kotlin. iOS builds with Swift Package Manager
+or CocoaPods.
 
-요구 사항은 Android minSdk 24, iOS 15입니다. 검증한 환경은 Flutter 3.50.1, Java 17이고, 앱 쪽 AGP 9.1.1~9.3.3과 Kotlin 2.3.20~2.4.20에서 빌드를 확인했습니다. 플러그인은 앱의 AGP와 Kotlin을 그대로 사용합니다. iOS는 Swift Package Manager와 CocoaPods 모두로 빌드되는 것을 확인했습니다.
+## Quick start
 
-## 사용법
-
-### 앱 시작과 foreground 복귀 때 자동 확인
+Create one `AppUpdateController` for the app and put `AppUpdatePromptHost`
+around the navigator:
 
 ```dart
-final monitor = AppUpdateMonitor(
+final navigatorKey = GlobalKey<NavigatorState>();
+final updates = AppUpdateController(
   policy: UpdatePolicy(minimumVersion: remoteConfig.minimumVersion),
-  minCheckInterval: const Duration(minutes: 30),
-  iosCountry: 'kr', // App Store에 출시한 국가
+  iosCountry: 'kr', // only if the app is not released in every country
 );
 
-monitor.decisions.listen((decision) {
-  switch (decision.requirement) {
-    case UpdateRequirement.required:
-      // 닫을 수 없는 안내를 띄우고 업데이트를 시작한다.
-      const InAppUpdater().startUpdate(info: decision.info, immediate: true);
-    case UpdateRequirement.optional:
-      // 나중에 할 수 있는 안내를 띄운다.
-      break;
-    case UpdateRequirement.none:
-      break;
-  }
-  if (decision.readyToInstall) {
-    // Android flexible 업데이트 다운로드 완료: 재시작을 안내하고
-    // const InAppUpdater().completeFlexibleUpdate() 를 호출한다.
-  }
-});
-monitor.start();
+MaterialApp(
+  navigatorKey: navigatorKey,
+  builder: (context, child) => AppUpdatePromptHost(
+    controller: updates,
+    navigatorKey: navigatorKey,
+    builder: (context, prompt, controller) => AlertDialog(
+      title: Text(switch (prompt.kind) {
+        AppUpdatePromptKind.required => 'Update required',
+        AppUpdatePromptKind.optional => 'Update available',
+        AppUpdatePromptKind.restart => 'Restart to finish the update',
+      }),
+      actions: [
+        if (prompt.canPostpone)
+          TextButton(onPressed: controller.postpone, child: const Text('Later')),
+        TextButton(onPressed: controller.update, child: const Text('Update')),
+      ],
+    ),
+    child: child!,
+  ),
+);
 ```
 
-`AppUpdateMonitor`의 동작은 다음과 같습니다.
+What the host and controller do for you:
 
-- `start()`에서 바로 한 번 확인합니다.
-- 앱이 foreground로 돌아올 때마다 다시 확인합니다. 단, 직전 확인 후 `minCheckInterval`이 지나지 않았으면 직전 결과를 그대로 씁니다.
-- Android에서 업데이트가 진행 중이거나 다운로드가 끝난 상태라면 간격과 상관없이 매번 확인합니다. Google 권장 사항입니다.
-- 이 플러그인이 시작한 immediate 업데이트가 중단돼 있으면 다시 띄웁니다. `resumeImmediateUpdate: false`로 끌 수 있습니다.
+- Check on start and whenever the app returns to the foreground, at most
+  every 30 minutes, and right away when a flexible download finishes.
+- Show one prompt at a time. A required update comes first, then a finished
+  download waiting for a restart, then an offer.
+- Block the back button and the barrier for a required update, and reopen
+  it if the app's navigation removes it.
+- Remember a postponed offer for that version until the app process ends.
+  A postponed restart prompt returns with the next check.
+- `update()` picks the flow: the immediate flow for a required update, the
+  flexible flow for an offer, installing a finished download, or the store
+  page. It returns an `AppUpdateStartResult` and never throws; a double tap
+  counts as started.
 
-### 강제 업데이트 판정 (`UpdatePolicy`)
+Waiting for a splash or onboarding screen: pass `enabled`. The included
+`AppUpdateRouteGate` is true while the top route is a page that is not in
+`blockedRouteNames`:
 
-1. `minimumVersion`이 있으면 설치된 버전과 비교해서만 판정합니다. 설치된 버전이 더 낮으면 `required`입니다. 스토어 조회가 실패하거나 늦게 반영돼도 이 규칙은 유지됩니다.
-2. `minimumVersion`이 없으면 Android에서는 Play 업데이트 우선순위가 `requiredPriority`(기본 4) 이상일 때 `required`입니다.
-3. 그 밖에 스토어가 새 버전을 제공하면 `optional`입니다.
+```dart
+final gate = AppUpdateRouteGate(blockedRouteNames: {'/splash'});
+MaterialApp(navigatorObservers: [gate], ...);
+AppUpdatePromptHost(enabled: gate, ...);
+```
 
-Play 업데이트 우선순위를 설정하는 방법으로 Google이 문서화한 것은 [Google Play Developer API](https://developer.android.com/guide/playcore/in-app-updates/kotlin-java#update-priority)의 `inAppUpdatePriority`뿐입니다. 이 값은 릴리스할 때만 넣을 수 있고 나중에 바꿀 수 없습니다. 배포 파이프라인에서 넣지 않으면 항상 0이므로 2번 규칙은 동작하지 않습니다. fastlane `supply`에서는 `in_app_update_priority` 옵션으로 넣습니다.
+Builds whose package name differs from the released app (a dev flavor, for
+example) have no store page. Pass your fixed store link as
+`storeFallback`; the controller uses it when the store check failed or the
+update could not start.
 
-`minimumVersion`을 스토어가 아직 제공하지 않는 버전으로 올리면, 사용자는 업데이트할 수 없는데도 앱을 쓸 수 없게 됩니다. App Store 심사 일정은 Play와 다르므로 최소 버전은 플랫폼별로 따로 관리하고, 두 스토어에 새 버전이 모두 공개된 뒤에 올리는 것을 권장합니다.
+When your server, not `UpdatePolicy`, decides that an update is required
+(for example a flag checked on the splash screen), call
+`updates.update(immediate: true)` from your own blocking screen. It checks
+the store first if needed, then runs the immediate flow, installs a finished
+download or opens the store page.
 
-### 직접 호출
+Custom dialog transitions: pass `routeBuilder` and return your own route.
+
+## Forced updates: `UpdatePolicy`
+
+1. With `minimumVersion`, the update is required exactly when the installed
+   version is lower. This does not depend on the store check, so it holds
+   when the lookup fails or lags.
+2. Without it, on Android, the update is required when Google Play reports
+   an update priority of at least `requiredPriority` (default 4).
+3. Any other offered update is optional.
+
+Google documents only one way to set the Play update priority:
+`inAppUpdatePriority` in the
+[Google Play Developer API](https://developer.android.com/guide/playcore/in-app-updates/kotlin-java#update-priority),
+at release time (fastlane `supply`: `in_app_update_priority`). Releases
+without it report 0.
+
+Raise `minimumVersion` only after the new version is live in the store, or
+users are blocked with nothing to update to. App Store review runs on its
+own schedule, so keep a minimum version per platform.
+
+## Lower-level API
+
+`AppUpdateMonitor` alone gives you the decisions without the prompt logic:
+
+```dart
+final monitor = AppUpdateMonitor(policy: const UpdatePolicy(minimumVersion: '2.4.0'));
+monitor.decisions.listen((decision) {
+  // decision.requirement, decision.readyToInstall, decision.info, decision.error
+});
+await monitor.start();
+```
+
+`InAppUpdater` makes single calls:
 
 ```dart
 const updater = InAppUpdater();
 final info = await updater.checkForUpdate(iosCountry: 'kr');
 if (info.isUpdateAvailable) {
-  await updater.startUpdate(info: info, immediate: false);
+  final method = await updater.startUpdate(info: info, immediate: false);
 }
 ```
 
-`startUpdate`는 상황에 따라 가능한 방법 하나를 골라 실행합니다.
+## Errors
 
-- Android에서 Play가 허용하면 immediate 또는 flexible flow를 시작합니다.
-- Play가 아직 업데이트를 제공하지 않는 등 flow를 쓸 수 없으면 스토어 페이지를 엽니다.
-- iOS에서는 항상 스토어 페이지를 엽니다.
+Every failure is an `InAppUpdateException` subtype (a sealed class):
 
-실제로 쓴 방법은 `UpdateMethod`로 반환합니다.
-
-### 오류
-
-모든 실패는 `InAppUpdateException`의 하위 타입으로 전달됩니다.
-
-| 예외 | 의미 |
+| Exception | Meaning |
 | --- | --- |
-| `UpdateCanceledException` | 사용자가 업데이트를 거절했거나 화면을 나갔습니다 |
-| `StoreUnavailableException` | Play가 없거나, 앱을 Play에서 설치하지 않았습니다 (debug, 사이드로드) |
-| `AppNotFoundInStoreException` | iOS에서 해당 국가 App Store에 앱이 없습니다. 최신 상태라는 뜻이 아닙니다 |
-| `UpdateCheckFailedException` | 네트워크 오류 같은 이유로 조회에 실패했습니다 |
-| `UnsupportedUpdateOperationException` | iOS에서 Android 전용 기능을 호출했습니다 |
+| `UpdateCanceledException` | The user declined or left the Play update screen |
+| `UpdateAlreadyRunningException` | Another flow is still starting, for example after a double tap |
+| `StoreUnavailableException` | No Google Play, or the app was not installed from Play (debug and sideloaded builds) |
+| `AppNotFoundInStoreException` | iOS: no app for this bundle id in that App Store country. This does not mean up to date |
+| `UpdateCheckFailedException` | The store could not be asked, for example offline |
+| `UnsupportedUpdateOperationException` | Not possible on this platform, such as a Play flow on iOS or anything on the web |
 
-## iOS 주의 사항
+## Platform notes
 
-- Apple은 인앱 업데이트 API를 제공하지 않습니다. 그래서 새 버전을 알려 주고 App Store를 여는 데까지만 할 수 있습니다.
-- iTunes Lookup은 국가별 App Store에서만 앱을 찾습니다. 한국에만 출시한 앱은 `country=kr` 없이는 찾지 못합니다. `iosCountry`를 넘기지 않으면 기기의 App Store storefront를 쓰고, 그것도 없으면 지역 설정을 씁니다.
-- Lookup 응답은 최대 하루 동안 캐시될 수 있어서 새 버전 출시가 늦게 반영될 수 있습니다. 강제 업데이트는 `minimumVersion`으로 판정하는 것을 권장합니다.
+**Android**
 
-## 테스트
+- Play shows in-app updates only for apps installed from Google Play. Debug
+  and sideloaded builds get `StoreUnavailableException`.
+- Test the real flows with
+  [internal app sharing](https://developer.android.com/guide/playcore/in-app-updates/test):
+  install a lower version code, then open the link of a higher one.
+- An immediate update the app started and the user left is resumed on the
+  next check (`AppUpdateMonitor.resumeImmediateUpdate`), as Google asks.
 
-앱 테스트에서는 fake 플랫폼을 주입합니다.
+**iOS**
+
+- The App Store lookup finds an app only in countries where it is released.
+  Without `iosCountry` the plugin uses the device's App Store storefront,
+  then its region. Pass an ISO 3166-1 alpha-2 code such as `kr` for apps
+  released in a few countries.
+- Lookup responses can be cached for up to a day, so a new release can show
+  up late. Decide forced updates with `minimumVersion`.
+
+**Web and desktop**
+
+- The package does nothing there: `checkForUpdate` fails with
+  `UnsupportedUpdateOperationException`, the monitor reports no update, and
+  no `MissingPluginException` is thrown.
+
+## Testing your app
 
 ```dart
-import 'package:in_app_updater/testing.dart';
+import 'package:app_update_kit/testing.dart';
 
 final fake = FakeInAppUpdaterPlatform(
   installedVersion: '1.0.0',
   info: const AppUpdateInfo(availability: UpdateAvailability.available),
 );
 InAppUpdaterPlatform.instance = fake;
+// ... fake.emitInstallState(...), fake.startError = ..., fake.calls
 ```
 
-Play의 실제 업데이트 화면은 debug 빌드에서 뜨지 않습니다. Play Console의 [내부 앱 공유](https://developer.android.com/guide/playcore/in-app-updates/test)로 낮은 버전과 높은 버전을 차례로 설치해 확인합니다.
+## Limits
 
-## 개발
+- No dialogs, texts or translations are included.
+- Postponed offers are kept in memory only; the next launch asks again.
+- The plugin's own tests run against Google's `FakeAppUpdateManager` and
+  unit tests. Real Play update screens and App Store pages need a Play
+  internal-app-sharing install and a device.
 
-```bash
-dart run pigeon --input pigeon/messages.dart   # 채널 정의 변경 후
-flutter analyze && flutter test
-cd example && flutter test && flutter build apk --debug
-cd example/android && ./gradlew :in_app_updater:testDebugUnitTest
-```
+## Migrating from `in_app_updater` 2.0.0 (Git dependency)
+
+The package was renamed because `in_app_updater` is taken on pub.dev.
+
+1. Replace the Git dependency with `app_update_kit: ^3.0.0`.
+2. Replace `package:in_app_updater/in_app_updater.dart` with
+   `package:app_update_kit/app_update_kit.dart`, and
+   `package:in_app_updater/testing.dart` with
+   `package:app_update_kit/testing.dart`.
+
+Class names are unchanged. Apps that built their own prompt flow on
+`AppUpdateMonitor.decisions` can move the timing, postponing and
+`installStates` handling to `AppUpdateController` and `AppUpdatePromptHost`,
+and a server-decided required update to `update(immediate: true)`.

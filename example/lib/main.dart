@@ -1,24 +1,100 @@
 import 'dart:async';
 
+import 'package:app_update_kit/app_update_kit.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:in_app_updater/in_app_updater.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+/// Wires [AppUpdateController] and [AppUpdatePromptHost] into an app.
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  // Pass `iosCountry` when the app is released only in some App Store
+  // countries, for example `iosCountry: 'kr'`.
+  final _updates = AppUpdateController();
+
+  @override
+  void dispose() {
+    _updates.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: UpdateDemoPage());
+    return MaterialApp(
+      navigatorKey: _navigatorKey,
+      builder: (context, child) => AppUpdatePromptHost(
+        controller: _updates,
+        navigatorKey: _navigatorKey,
+        builder: (context, prompt, controller) =>
+            UpdateDialog(prompt: prompt, controller: controller),
+        child: child!,
+      ),
+      home: UpdateDemoPage(updates: _updates),
+    );
   }
 }
 
-/// Shows how an app wires [AppUpdateMonitor] to its own UI.
+/// The app's own dialog for each prompt.
+class UpdateDialog extends StatelessWidget {
+  const UpdateDialog({
+    super.key,
+    required this.prompt,
+    required this.controller,
+  });
+
+  final AppUpdatePrompt prompt;
+  final AppUpdateController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, message, action) = switch (prompt.kind) {
+      AppUpdatePromptKind.required => (
+        'Update required',
+        'Version ${prompt.decision.installedVersion ?? '?'} is no longer '
+            'supported. Update to continue.',
+        'Update',
+      ),
+      AppUpdatePromptKind.optional => (
+        'Update available',
+        'A new version is available.',
+        'Update',
+      ),
+      AppUpdatePromptKind.restart => (
+        'Update downloaded',
+        'Restart the app to finish the update.',
+        'Restart',
+      ),
+    };
+    return AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        if (prompt.canPostpone)
+          TextButton(
+            onPressed: controller.postpone,
+            child: const Text('Later'),
+          ),
+        TextButton(onPressed: controller.update, child: Text(action)),
+      ],
+    );
+  }
+}
+
+/// Shows what the store reported and runs single plugin calls.
 class UpdateDemoPage extends StatefulWidget {
-  const UpdateDemoPage({super.key});
+  const UpdateDemoPage({super.key, required this.updates});
+
+  final AppUpdateController updates;
 
   @override
   State<UpdateDemoPage> createState() => _UpdateDemoPageState();
@@ -27,90 +103,24 @@ class UpdateDemoPage extends StatefulWidget {
 class _UpdateDemoPageState extends State<UpdateDemoPage> {
   final _updater = const InAppUpdater();
   final _minimumVersion = TextEditingController();
-  late final AppUpdateMonitor _monitor;
-  StreamSubscription<AppUpdateDecision>? _decisionSub;
   StreamSubscription<InstallState>? _installSub;
-
-  AppUpdateDecision? _decision;
   InstallState? _installState;
   String _log = '';
-  bool _requiredDialogOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _monitor = AppUpdateMonitor(updater: _updater);
-    _decisionSub = _monitor.decisions.listen(_onDecision);
     _installSub = _updater.installStates.listen(
       (state) => setState(() => _installState = state),
       onError: (Object error) => _addLog('install state error: $error'),
     );
-    _monitor.start();
   }
 
   @override
   void dispose() {
-    _decisionSub?.cancel();
     _installSub?.cancel();
-    _monitor.dispose();
     _minimumVersion.dispose();
     super.dispose();
-  }
-
-  void _onDecision(AppUpdateDecision decision) {
-    setState(() => _decision = decision);
-    if (decision.error != null) _addLog('check failed: ${decision.error}');
-
-    if (decision.requirement == UpdateRequirement.required) {
-      _showRequiredDialog(decision);
-    } else if (decision.readyToInstall) {
-      _showRestartBanner();
-    }
-  }
-
-  Future<void> _showRequiredDialog(AppUpdateDecision decision) async {
-    if (_requiredDialogOpen || !mounted) return;
-    _requiredDialogOpen = true;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: const Text('Update required'),
-          content: Text(
-            'Version ${decision.installedVersion ?? '?'} is no longer '
-            'supported. Update to continue.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => _run(
-                'startUpdate(immediate)',
-                () =>
-                    _updater.startUpdate(info: decision.info, immediate: true),
-              ),
-              child: const Text('Update'),
-            ),
-          ],
-        ),
-      ),
-    );
-    _requiredDialogOpen = false;
-  }
-
-  void _showRestartBanner() {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('The update is downloaded.'),
-        duration: const Duration(days: 1),
-        action: SnackBarAction(
-          label: 'Restart',
-          onPressed: () =>
-              _run('completeFlexibleUpdate', _updater.completeFlexibleUpdate),
-        ),
-      ),
-    );
   }
 
   Future<void> _run(String name, Future<Object?> Function() action) async {
@@ -129,90 +139,94 @@ class _UpdateDemoPageState extends State<UpdateDemoPage> {
 
   void _applyMinimumVersion() {
     final value = _minimumVersion.text.trim();
-    _monitor.policy = UpdatePolicy(
-      minimumVersion: value.isEmpty ? null : value,
-    );
-    _monitor.check(force: true);
+    final monitor = widget.updates.monitor;
+    monitor.policy = UpdatePolicy(minimumVersion: value.isEmpty ? null : value);
+    unawaited(monitor.check(force: true));
   }
 
   @override
   Widget build(BuildContext context) {
-    final decision = _decision;
-    final info = decision?.info;
-    final progress = _installState?.progress;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('in_app_updater')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('Requirement: ${decision?.requirement.name ?? 'checking'}'),
-          Text('Installed: ${decision?.installedVersion ?? '-'}'),
-          Text('Availability: ${info?.availability.name ?? '-'}'),
-          if (info?.storeVersion != null) Text('Store: ${info!.storeVersion}'),
-          if (info?.availableVersionCode != null)
-            Text('Play version code: ${info!.availableVersionCode}'),
-          if (info != null && _updater.supportsInAppUpdates)
-            Text(
-              'Immediate: ${info.immediateAllowed}, '
-              'flexible: ${info.flexibleAllowed}, '
-              'priority: ${info.updatePriority}',
-            ),
-          if (_installState != null) ...[
-            const SizedBox(height: 8),
-            Text('Install: ${_installState!.status.name}'),
-            LinearProgressIndicator(value: progress),
-          ],
-          const SizedBox(height: 16),
-          TextField(
-            controller: _minimumVersion,
-            decoration: const InputDecoration(
-              labelText: 'Minimum version (from your server)',
-              hintText: '2.0.0',
-            ),
-            onSubmitted: (_) => _applyMinimumVersion(),
+      appBar: AppBar(title: const Text('app_update_kit')),
+      body: ListenableBuilder(
+        listenable: widget.updates,
+        builder: (context, _) => _buildBody(context, widget.updates.decision),
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AppUpdateDecision? decision) {
+    final info = decision?.info;
+    final installState = _installState;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text('Requirement: ${decision?.requirement.name ?? 'checking'}'),
+        Text('Installed: ${decision?.installedVersion ?? '-'}'),
+        Text('Availability: ${info?.availability.name ?? '-'}'),
+        if (decision?.error != null) Text('Check error: ${decision!.error}'),
+        if (info?.storeVersion != null) Text('Store: ${info!.storeVersion}'),
+        if (info?.availableVersionCode != null)
+          Text('Play version code: ${info!.availableVersionCode}'),
+        if (info != null && _updater.supportsInAppUpdates)
+          Text(
+            'Immediate: ${info.immediateAllowed}, '
+            'flexible: ${info.flexibleAllowed}, '
+            'priority: ${info.updatePriority}',
           ),
+        if (installState != null) ...[
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilledButton(
-                onPressed: _applyMinimumVersion,
-                child: const Text('Check now'),
+          Text('Install: ${installState.status.name}'),
+          LinearProgressIndicator(value: installState.progress),
+        ],
+        const SizedBox(height: 16),
+        TextField(
+          controller: _minimumVersion,
+          decoration: const InputDecoration(
+            labelText: 'Minimum version (from your server)',
+            hintText: '2.0.0',
+          ),
+          onSubmitted: (_) => _applyMinimumVersion(),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton(
+              onPressed: _applyMinimumVersion,
+              child: const Text('Check now'),
+            ),
+            if (_updater.supportsInAppUpdates) ...[
+              OutlinedButton(
+                onPressed: () =>
+                    _run('immediate', _updater.startImmediateUpdate),
+                child: const Text('Immediate'),
               ),
-              if (_updater.supportsInAppUpdates) ...[
-                OutlinedButton(
-                  onPressed: () =>
-                      _run('immediate', _updater.startImmediateUpdate),
-                  child: const Text('Immediate'),
-                ),
-                OutlinedButton(
-                  onPressed: () =>
-                      _run('flexible', _updater.startFlexibleUpdate),
-                  child: const Text('Flexible'),
-                ),
-                OutlinedButton(
-                  onPressed: () => _run(
-                    'completeFlexibleUpdate',
-                    _updater.completeFlexibleUpdate,
-                  ),
-                  child: const Text('Complete'),
-                ),
-              ],
+              OutlinedButton(
+                onPressed: () => _run('flexible', _updater.startFlexibleUpdate),
+                child: const Text('Flexible'),
+              ),
               OutlinedButton(
                 onPressed: () => _run(
-                  'openStore',
-                  () => _updater.openStore(iosAppStoreId: info?.appStoreId),
+                  'completeFlexibleUpdate',
+                  _updater.completeFlexibleUpdate,
                 ),
-                child: const Text('Open store'),
+                child: const Text('Complete'),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          Text(_log, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      ),
+            OutlinedButton(
+              onPressed: () => _run(
+                'openStore',
+                () => _updater.openStore(iosAppStoreId: info?.appStoreId),
+              ),
+              child: const Text('Open store'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(_log, style: Theme.of(context).textTheme.bodySmall),
+      ],
     );
   }
 }

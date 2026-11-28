@@ -46,7 +46,7 @@ jobs:
           channel: stable
       - run: flutter build apk --debug
         working-directory: example
-      - run: ./gradlew :in_app_updater:testDebugUnitTest
+      - run: ./gradlew :app_update_kit:testDebugUnitTest
         working-directory: example/android
 
   ios:

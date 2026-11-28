@@ -1,4 +1,4 @@
-import '../in_app_updater_platform_interface.dart';
+import '../app_update_kit_platform_interface.dart';
 import 'errors.dart';
 import 'models.dart';
 
@@ -9,6 +9,7 @@ import 'models.dart';
 ///
 /// Every method reports failures as an [InAppUpdateException] subtype.
 class InAppUpdater {
+  /// Creates an updater. It holds no state; all instances are equivalent.
   const InAppUpdater();
 
   InAppUpdaterPlatform get _platform => InAppUpdaterPlatform.instance;

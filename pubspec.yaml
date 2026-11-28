@@ -1,8 +1,14 @@
-name: in_app_updater
-description: "Checks Google Play and the App Store for a newer app version and starts the update: Play in-app updates on Android, the App Store page on iOS."
-version: 2.0.0
-homepage: https://github.com/Algorigo/in_app_updater
-publish_to: none
+name: app_update_kit
+description: "Store update checks for Flutter apps: Google Play in-app updates on Android, App Store version lookup on iOS, a forced-update policy and headless prompt helpers."
+version: 3.0.0
+repository: https://github.com/Algorigo/in_app_updater
+issue_tracker: https://github.com/Algorigo/in_app_updater/issues
+topics:
+  - in-app-update
+  - app-update
+  - force-update
+  - play-store
+  - app-store
 
 environment:
   sdk: ^3.9.0
@@ -11,6 +17,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  meta: ^1.15.0
   plugin_platform_interface: ^2.0.2
 
 dev_dependencies:

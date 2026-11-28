@@ -1,3 +1,30 @@
+## 3.0.0
+
+Breaking: the package is renamed from `in_app_updater` to `app_update_kit`
+for publication on pub.dev, where `in_app_updater` is taken.
+
+* Migration: depend on `app_update_kit: ^3.0.0` and change imports from
+  `package:in_app_updater/...` to `package:app_update_kit/...`
+  (`in_app_updater.dart` is now `app_update_kit.dart`). Class names are
+  unchanged. The Android package `com.algorigo.in_app_updater` and the saved
+  update state are unchanged.
+* Added `AppUpdateController`: turns monitor decisions into one prompt at a
+  time (required, restart, optional), remembers postponed versions, rechecks
+  when a flexible download finishes, and starts the right update without
+  throwing; `update(immediate: true)` serves a required update decided by
+  the app's server. `storeFallback` opens the app's own store link when the
+  plugin cannot.
+* Added `AppUpdatePromptHost`, a headless widget that shows the app's own
+  dialog for each prompt on its navigator, blocks closing a required update
+  and waits while `enabled` is false; and `AppUpdateRouteGate`, which waits
+  for named routes and dialogs on top.
+* Web, macOS, Windows and Linux use `UnsupportedInAppUpdaterPlatform`
+  instead of calling a missing plugin: checks fail with
+  `UnsupportedUpdateOperationException` and `installStates` is empty.
+* Added `FakeInAppUpdaterPlatform.completeError`.
+* English README with a comparison to other packages; the Korean guide moved
+  to `doc/README.ko.md`.
+
 ## 2.0.0
 
 Breaking: the Dart API is redesigned.

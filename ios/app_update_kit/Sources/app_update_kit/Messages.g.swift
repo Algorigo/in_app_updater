@@ -479,7 +479,7 @@ class InAppUpdaterHostApiSetup {
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: InAppUpdaterHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
     /// The installed version name. Needs no store access.
-    let getInstalledVersionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.getInstalledVersion\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let getInstalledVersionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.getInstalledVersion\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       getInstalledVersionChannel.setMessageHandler { _, reply in
         do {
@@ -496,7 +496,7 @@ class InAppUpdaterHostApiSetup {
     ///
     /// [country] is the iOS storefront country (ISO 3166-1 alpha-2). It is
     /// ignored on Android.
-    let checkForUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.checkForUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let checkForUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.checkForUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       checkForUpdateChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
@@ -515,7 +515,7 @@ class InAppUpdaterHostApiSetup {
     }
     /// Android only. Starts a Google Play in-app update flow and completes when
     /// the user accepts it (flexible) or when the update finishes (immediate).
-    let startUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.startUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let startUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.startUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startUpdateChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
@@ -533,7 +533,7 @@ class InAppUpdaterHostApiSetup {
       startUpdateChannel.setMessageHandler(nil)
     }
     /// Android only. Installs a downloaded flexible update and restarts the app.
-    let completeFlexibleUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.completeFlexibleUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let completeFlexibleUpdateChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.completeFlexibleUpdate\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       completeFlexibleUpdateChannel.setMessageHandler { _, reply in
         Task { @MainActor in
@@ -552,7 +552,7 @@ class InAppUpdaterHostApiSetup {
     ///
     /// [appStoreId] and [country] are used on iOS only. [inAppSheet] shows the
     /// iOS store sheet inside the app instead of opening the App Store app.
-    let openStoreChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.in_app_updater.InAppUpdaterHostApi.openStore\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    let openStoreChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.app_update_kit.InAppUpdaterHostApi.openStore\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       openStoreChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
@@ -628,7 +628,7 @@ class InstallStatesEventChannel {
   private let channel: FlutterEventChannel
 
   init(messenger: FlutterBinaryMessenger, instanceName: String = "") {
-    var channelName = "dev.flutter.pigeon.in_app_updater.InAppUpdaterEventApi.installStates"
+    var channelName = "dev.flutter.pigeon.app_update_kit.InAppUpdaterEventApi.installStates"
     if !instanceName.isEmpty {
       channelName += ".\(instanceName)"
     }
