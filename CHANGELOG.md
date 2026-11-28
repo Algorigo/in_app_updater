@@ -1,3 +1,7 @@
+## 4.0.0
+
+* iOS distribution uses Swift Package Manager only.
+
 ## 3.0.0
 
 Breaking: the package is renamed from `in_app_updater` to `app_update_kit`
